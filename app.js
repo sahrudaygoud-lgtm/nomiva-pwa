@@ -74,8 +74,8 @@ document.addEventListener("DOMContentLoaded", () => {
         const { data: saved, error } = await nomivaDB
           .from("bookings")
           .insert(booking)
-          .select("booking_reference")
-          .single();
+         
+      
 
         if (error) throw error;
 
