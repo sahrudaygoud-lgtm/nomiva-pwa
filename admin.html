@@ -211,14 +211,41 @@ async function checkSession() {
   }
 }
 
-document.getElementById("loginBtn").onclick =
-  async () => {
 
-    message.textContent = "Signing in...";
+document.getElementById("loginBtn").onclick = async () => {
+  const message = document.getElementById("message");
 
-    const { error } = await db.auth.signInWithPassword({
-      email: document.getElementById("email").value,
-      password: document.getElementById("password").value
+  message.textContent = "Connecting to Supabase...";
+
+  try {
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+
+    const { data, error } = await db.auth.signInWithPassword({
+      email,
+      password
+    });
+
+    if (error) {
+      message.textContent = error.message;
+      return;
+    }
+
+    message.textContent = "Login successful!";
+    showDashboard(true);
+    await loadBookings();
+
+  } catch (error) {
+    message.textContent = "Connection error: " + error.message;
+  }
+};
+
+
+    
+
+    
+      
+      
     });
 
     if (error) {
