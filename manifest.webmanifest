@@ -1,12 +1,18 @@
 {
-  "name": "NOMIVA \u2014 Discover India",
+  "id": "./",
+  "name": "NOMIVA \u2014 Your India Travel Companion",
   "short_name": "NOMIVA",
-  "description": "Your travel assistance companion for India.",
-  "start_url": "./",
+  "description": "Travel assistance for international visitors to India: airport transfers, stays, local experiences, connectivity and practical support.",
+  "start_url": "./?source=pwa",
   "scope": "./",
   "display": "standalone",
+  "orientation": "any",
   "background_color": "#f5f3ed",
   "theme_color": "#0b1b2a",
+  "categories": [
+    "travel",
+    "lifestyle"
+  ],
   "icons": [
     {
       "src": "icons/icon-192.png",

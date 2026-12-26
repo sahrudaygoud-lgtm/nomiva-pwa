@@ -19,14 +19,21 @@ document.querySelectorAll('[data-service]').forEach(button => {
   });
 });
 
+// Preselect a service when a visitor arrives from a dedicated service page.
+const requestedService = new URLSearchParams(window.location.search).get('service');
+if (requestedService) {
+  const serviceField = document.getElementById('serviceSelect');
+  if (serviceField) serviceField.value = requestedService;
+}
+
 document.getElementById('enquiryForm').addEventListener('submit', (event) => {
   event.preventDefault();
   const data = new FormData(event.currentTarget);
   const subject = encodeURIComponent(`NOMIVA enquiry: ${data.get('service')}`);
   const body = encodeURIComponent(
-    `Name: ${data.get('name')}\\nEmail: ${data.get('email')}\\nService: ${data.get('service')}\\n\\nMessage:\\n${data.get('message') || 'Not provided'}`
+    `Name: ${data.get('name')}\nEmail: ${data.get('email')}\nService: ${data.get('service')}\n\nMessage:\n${data.get('message') || 'Not provided'}`
   );
-  // Replace this placeholder with NOMIVA's real support email before launch.
+  // Replace this placeholder with an email address you control before launch.
   const supportEmail = 'hello@nomiva.com';
   document.getElementById('formStatus').textContent = 'Opening your email app. Please review and send the enquiry.';
   window.location.href = `mailto:${supportEmail}?subject=${subject}&body=${body}`;
@@ -37,3 +44,23 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     navigator.serviceWorker.register('./service-worker.js').catch(err => console.log('Service worker registration failed:', err));
   });
 }
+
+// Offer installation when the browser supports the PWA install prompt.
+let deferredInstallPrompt = null;
+const installPrompt = document.getElementById('installPrompt');
+const installBtn = document.getElementById('installBtn');
+const dismissInstall = document.getElementById('dismissInstall');
+window.addEventListener('beforeinstallprompt', (event) => {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+  if (installPrompt) installPrompt.hidden = false;
+});
+installBtn?.addEventListener('click', async () => {
+  if (!deferredInstallPrompt) return;
+  deferredInstallPrompt.prompt();
+  await deferredInstallPrompt.userChoice;
+  deferredInstallPrompt = null;
+  if (installPrompt) installPrompt.hidden = true;
+});
+dismissInstall?.addEventListener('click', () => { if (installPrompt) installPrompt.hidden = true; });
+window.addEventListener('appinstalled', () => { if (installPrompt) installPrompt.hidden = true; });
