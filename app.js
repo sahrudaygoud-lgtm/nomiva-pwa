@@ -1,3 +1,104 @@
+
+const NOMIVA_SUPABASE_URL = "https://jlhburbewrofhyxlgmsd.supabase.co";
+const NOMIVA_SUPABASE_KEY = "YOUR_PUBLISHABLE_KEY";
+
+const nomivaDB = window.supabase.createClient(
+  NOMIVA_SUPABASE_URL,
+  NOMIVA_SUPABASE_KEY
+);
+
+document.addEventListener("DOMContentLoaded", () => {
+  const forms = document.querySelectorAll("form");
+
+  forms.forEach((form) => {
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const data = new FormData(form);
+      const values = Object.fromEntries(data.entries());
+
+      const service = (
+        values.service_type ||
+        form.dataset.service ||
+        "travel_support"
+      );
+
+      const allowedServices = [
+        "airport_transfer",
+        "hotel",
+        "local_experience",
+        "tourist_sim",
+        "medical_assistance",
+        "travel_support"
+      ];
+
+      if (!allowedServices.includes(service)) {
+        alert("Please select a valid service.");
+        return;
+      }
+
+      const customerName =
+        values.customer_name || values.name || "";
+      const customerEmail =
+        values.customer_email || values.email || "";
+
+      if (!customerName.trim() || !customerEmail.trim()) {
+        alert("Please enter your name and email.");
+        return;
+      }
+
+      const button = form.querySelector(
+        'button[type="submit"], input[type="submit"]'
+      );
+
+      if (button) {
+        button.disabled = true;
+        button.textContent = "Submitting...";
+      }
+
+      const booking = {
+        service_type: service,
+        customer_name: customerName.trim(),
+        customer_email: customerEmail.trim(),
+        customer_phone: values.customer_phone || values.phone || null,
+        destination: values.destination || null,
+        arrival_date: values.arrival_date || null,
+        departure_date: values.departure_date || null,
+        guests: values.guests ? Number(values.guests) : null,
+        flight_number: values.flight_number || null,
+        special_requests: values.special_requests || values.message || null,
+        status: "pending"
+      };
+
+      try {
+        const { data: saved, error } = await nomivaDB
+          .from("bookings")
+          .insert(booking)
+          .select("booking_reference")
+          .single();
+
+        if (error) throw error;
+
+        form.reset();
+
+        alert(
+          "Your NOMIVA request has been received! Reference: " +
+          saved.booking_reference
+        );
+      } catch (error) {
+        console.error("NOMIVA booking error:", error);
+        alert(
+          "We couldn't submit your request. Please try again."
+        );
+      } finally {
+        if (button) {
+          button.disabled = false;
+          button.textContent = "Submit Request";
+        }
+      }
+    });
+  });
+});
 const menuBtn = document.getElementById('menuBtn');
 const mobileNav = document.getElementById('mobileNav');
 menuBtn?.addEventListener('click', () => {
