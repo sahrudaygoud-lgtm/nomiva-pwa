@@ -1,6 +1,6 @@
 
 const NOMIVA_SUPABASE_URL = "https://jlhburbewrofhyxlgmsd.supabase.co";
-const NOMIVA_SUPABASE_KEY = X7sWKa0ghxOokQWyVDHXcg_z8l5pXnZ;
+const NOMIVA_SUPABASE_KEY = sb_publishable_X7sWKa0ghxOokQWyVDHXcg_z8l5pXnZ
 
 const nomivaDB = window.supabase.createClient(
   NOMIVA_SUPABASE_URL,
