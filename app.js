@@ -82,8 +82,10 @@ document.addEventListener("DOMContentLoaded", () => {
         form.reset();
 
         alert(
-          "Your NOMIVA request has been received! Reference: " +
-          saved.booking_reference
+         
+  "Your NOMIVA request has been received! We will contact you soon."
+);
+ 
         );
       } catch (error) {
         console.error("NOMIVA booking error:", error);
