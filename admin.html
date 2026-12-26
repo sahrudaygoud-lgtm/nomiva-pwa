@@ -1,1 +1,251 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NOMIVA | Admin Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f4f6fa;
+      color: #172033;
+    }
+
+    header {
+      background: #111827;
+      color: white;
+      padding: 22px;
+    }
+
+    main {
+      max-width: 1100px;
+      margin: auto;
+      padding: 25px;
+    }
+
+    .card {
+      background: white;
+      padding: 22px;
+      border-radius: 14px;
+      margin-bottom: 20px;
+      box-shadow: 0 3px 15px #0000000a;
+    }
+
+    input, button {
+      padding: 12px;
+      margin: 6px 0;
+      border-radius: 8px;
+      border: 1px solid #ddd;
+      width: 100%;
+    }
+
+    button {
+      background: #172b4d;
+      color: white;
+      cursor: pointer;
+      border: none;
+    }
+
+    .stats {
+      font-size: 30px;
+      font-weight: bold;
+    }
+
+    .booking {
+      border-bottom: 1px solid #eee;
+      padding: 15px 0;
+      overflow-wrap: anywhere;
+    }
+
+    #dashboard { display: none; }
+    #message { color: #b42318; }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h2>NOMIVA</h2>
+  <p>Admin Booking Management</p>
+</header>
+
+<main>
+
+  <section class="card" id="login">
+    <h2>Admin Login</h2>
+
+    <input id="email" type="email"
+      placeholder="Admin email">
+
+    <input id="password" type="password"
+      placeholder="Password">
+
+    <button id="loginBtn">Login</button>
+
+    <p id="message"></p>
+  </section>
+
+  <section id="dashboard">
+
+    <div class="card">
+      <h2>Welcome to NOMIVA</h2>
+      <p>Total bookings</p>
+
+      <div class="stats" id="total">0</div>
+
+      <button id="refreshBtn">
+        Refresh Bookings
+      </button>
+
+      <button id="logoutBtn">
+        Logout
+      </button>
+    </div>
+
+    <div class="card">
+      <h2>Customer Bookings</h2>
+      <div id="bookings">Loading...</div>
+    </div>
+
+  </section>
+
+</main>
+
+<script>
+const SUPABASE_URL =
+  https://jlhburbewrofhyxlgmsd.supabase.co/rest/v1/
+
+const SUPABASE_KEY =
+ sb_publishable_X7sWKa0ghxOokQWyVDHXcg_z8l5pXnZ
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const loginSection =
+  document.getElementById("login");
+
+const dashboard =
+  document.getElementById("dashboard");
+
+const message =
+  document.getElementById("message");
+
+function showDashboard(show) {
+  loginSection.style.display =
+    show ? "none" : "block";
+
+  dashboard.style.display =
+    show ? "block" : "none";
+}
+
+async function loadBookings() {
+  const list =
+    document.getElementById("bookings");
+
+  list.textContent = "Loading bookings...";
+
+  const { data, error } = await db
+    .from("bookings")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    list.textContent =
+      "Could not load bookings: " + error.message;
+    return;
+  }
+
+  document.getElementById("total").textContent =
+    data.length;
+
+  list.replaceChildren();
+
+  if (!data.length) {
+    list.textContent = "No bookings yet.";
+    return;
+  }
+
+  data.forEach(booking => {
+    const item = document.createElement("div");
+    item.className = "booking";
+
+    const details = [
+      ["Customer", booking.name || booking.customer_name],
+      ["Email", booking.email],
+      ["Phone", booking.phone],
+      ["Service", booking.service],
+      ["Date", booking.booking_date],
+      ["Status", booking.status]
+    ];
+
+    details.forEach(([label, value]) => {
+      if (value != null) {
+        const line = document.createElement("p");
+        line.textContent = label + ": " + value;
+        item.appendChild(line);
+      }
+    });
+
+    list.appendChild(item);
+  });
+}
+
+async function checkSession() {
+  const { data } = await db.auth.getSession();
+
+  if (data.session) {
+    showDashboard(true);
+    await loadBookings();
+  } else {
+    showDashboard(false);
+  }
+}
+
+document.getElementById("loginBtn").onclick =
+  async () => {
+
+    message.textContent = "Signing in...";
+
+    const { error } = await db.auth.signInWithPassword({
+      email: document.getElementById("email").value,
+      password: document.getElementById("password").value
+    });
+
+    if (error) {
+      message.textContent = error.message;
+      return;
+    }
+
+    message.textContent = "";
+    await checkSession();
+  };
+
+document.getElementById("refreshBtn").onclick =
+  loadBookings;
+
+document.getElementById("logoutBtn").onclick =
+  async () => {
+    await db.auth.signOut();
+    showDashboard(false);
+  };
+
+db.auth.onAuthStateChange((_event, session) => {
+  showDashboard(!!session);
+
+  if (session) loadBookings();
+});
+
+checkSession();
+</script>
+
+</body>
+</html>
+
