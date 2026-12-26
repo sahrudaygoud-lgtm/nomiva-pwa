@@ -8,7 +8,7 @@ const nomivaDB = window.supabase.createClient(
 
 document.addEventListener("DOMContentLoaded", () => {
   const forms = document.querySelectorAll("form");
-
+alert("NOMIVA JavaScript loaded and form detected: " + forms.length);
   forms.forEach((form) => {
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
